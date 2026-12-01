@@ -34,9 +34,35 @@
           /*
           uiScope is ToolCtrl
            */
+          // Species selection properties only used client side; spatial-service rejects them.
+          // The species list filter itself is already part of 'q'.
+          var CLIENT_ONLY_SPECIES_PROPERTIES = ['species_list', 'qid'];
+
+          function speciesInputForRemote(species) {
+            if (!species || typeof species !== 'object') {
+              return species;
+            }
+            var copy = $.extend({}, species);
+            CLIENT_ONLY_SPECIES_PROPERTIES.forEach(function (p) {
+              delete copy[p];
+            });
+            return copy;
+          }
+
+          function inputsForRemote(uiScope, inputs) {
+            var specInput = (uiScope.spec && uiScope.spec.input) || {};
+            var result = $.extend({}, inputs);
+            for (var k in result) {
+              if (result.hasOwnProperty(k) && specInput[k] && specInput[k].type === 'species') {
+                result[k] = $.isArray(result[k]) ? result[k].map(speciesInputForRemote) : speciesInputForRemote(result[k]);
+              }
+            }
+            return result;
+          }
+
           function executeRemote(uiScope, inputs) {
             var m = {};
-            m['input'] = inputs;
+            m['input'] = inputsForRemote(uiScope, inputs);
             m['name'] = uiScope.toolName;
 
             var url = $SH.baseUrl + '/portal/postTask?sessionId='

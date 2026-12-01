@@ -358,7 +358,16 @@ class PortalController {
                 render [:] as JSON
             } else {
                 response.status = r.statusCode
-                render r.resp as JSON
+                def body = r.resp
+                if (body == null) {
+                    // failed request: pass on the spatial-service error, which is JSON for invalid input
+                    try {
+                        body = JSON.parse(r.error?.toString())
+                    } catch (ignored) {
+                        body = [error: 'Task creation failed']
+                    }
+                }
+                render body as JSON
             }
         }
     }
