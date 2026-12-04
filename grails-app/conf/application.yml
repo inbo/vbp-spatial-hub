@@ -210,8 +210,31 @@ skin:
 
 lists:
     url: 'https://lists.ala.org.au'
-    threatenedSpeciesUrl: '/ws/speciesList/?isThreatened=eq:true&isAuthoritative=eq:true'
-    invasiveSpeciesUrl: '/ws/speciesList/?isInvasive=eq:true&isAuthoritative=eq:true'
+    # Species lists shown in the area report (Tools > Area report). Each entry adds a row counting
+    # the species of the area that are on the list(s), plus a checkbox to show/hide that row.
+    # Entries are keyed by an id (letters, digits, '-' or '_'; no '.' or '[').
+    #   name:            display name of the row (defaults to the id). It is also looked up as a
+    #                    messages.properties key (spaces escaped, e.g. 'Invasive\ Species=Invasive Arten'),
+    #                    so it can be translated, also from /opt/atlas/i18n/spatial-hub/messages_<lang>.properties
+    #   query:           biocache filter selecting the list(s), e.g. "species_list_uid:dr123"
+    #   url:             alternative to 'query': a species lists service search returning
+    #                    {"lists": [{"dataResourceUid": ...}, ...]}, relative to lists.url or absolute.
+    #                    All returned lists are combined into one row. Results are cached for 15
+    #                    minutes (areaReportSpeciesListsCache, cleared by /portal/resetCaches).
+    #   defaultSelected: show the row when the report opens (default false)
+    #   enabled:         set to false to hide an entry, e.g. one of the defaults below (default true)
+    # External config is merged with these defaults by id: to change a default, repeat its id with
+    # only the settings to change. Entries whose url resolves to no lists are skipped.
+    # For lists service version 2 use e.g. url: '/v1/speciesList?isInvasive=true&isAuthoritative=true&max=1000'
+    areaReportSpeciesLists:
+      invasive:
+        name: 'Invasive Species'
+        url: '/ws/speciesList/?isInvasive=eq:true&isAuthoritative=eq:true'
+        defaultSelected: true
+      threatened:
+        name: 'Threatened Species'
+        url: '/ws/speciesList/?isThreatened=eq:true&isAuthoritative=eq:true'
+        defaultSelected: true
     facets: true
     migratoryDR: 'dr1005'
     iconicSpeciesDR: 'dr781'
@@ -238,8 +261,11 @@ lists:
 #   version: 2
 #   url: 'http://localhost:8080'
 #   urlUi: 'http://localhost:5173'
-#   threatenedSpeciesUrl: '/v1/speciesList?isThreatened=true&isAuthoritative=true&max=1000'
-#   invasiveSpeciesUrl: '/v1/speciesList?isInvasive=true&isAuthoritative=true&max=1000'
+#   areaReportSpeciesLists:
+#     invasive:
+#       url: '/v1/speciesList?isInvasive=true&isAuthoritative=true&max=1000'
+#     threatened:
+#       url: '/v1/speciesList?isThreatened=true&isAuthoritative=true&max=1000'
 #   listTypes:
 #     - id: 'COMMON_HABITAT'
 #       label: "Common habitat list"
