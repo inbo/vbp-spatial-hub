@@ -20,8 +20,6 @@ class PortalServiceSpec extends Specification implements ServiceUnitTest<PortalS
         { config ->
             config.character.encoding = 'UTF-8'
             config.lists.url = 'https://lists.example.org'
-            config.lists.threatenedSpeciesUrl = '/threatened'
-            config.lists.invasiveSpeciesUrl = '/invasive'
             config.biocacheService.url = 'https://biocache.example.org/ws'
         }
     }

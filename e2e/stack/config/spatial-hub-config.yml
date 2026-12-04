@@ -66,8 +66,15 @@ layersService:
 lists:
   useListWs: false
   url: http://e2e.localhost:18080/biocache
-  threatenedSpeciesUrl: /ws/speciesList/?isThreatened=eq:true&isAuthoritative=eq:true
-  invasiveSpeciesUrl: /ws/speciesList/?isInvasive=eq:true&isAuthoritative=eq:true
+  areaReportSpeciesLists:
+    - name: Invasive Species
+      i18n: 370
+      url: /ws/speciesList/?isInvasive=eq:true&isAuthoritative=eq:true
+      defaultSelected: true
+    - name: Threatened Species
+      i18n: 371
+      url: /ws/speciesList/?isThreatened=eq:true&isAuthoritative=eq:true
+      defaultSelected: true
   facets: true
   migratoryDR: dr1005
   iconicSpeciesDR: dr781

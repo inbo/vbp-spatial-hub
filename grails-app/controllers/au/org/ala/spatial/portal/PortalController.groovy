@@ -109,8 +109,6 @@ class PortalController {
                                     messagesAge  : messageService.messagesAge,
                                     hub          : hub,
                                     areaReportSpeciesLists: speciesListCacheService.getAreaReportSpeciesLists(),
-                                    threatenedQ  : speciesListCacheService.getThreatenedQValue(),
-                                    invasiveQ   : speciesListCacheService.getInvasiveQValue(),
                                     custom_facets: toMapOfLists(config.biocacheService.custom_facets)])
                 } else if (!authDisabled && userId == null) {
                     login()
@@ -152,8 +150,6 @@ class PortalController {
             grailsCacheManager.getCache(portalService.caches.QID).clear()
             grailsCacheManager.getCache(portalService.caches.PROXY).clear()
             grailsCacheManager.getCache('configCache').clear()
-            grailsCacheManager.getCache('threatenedQCache').clear()
-            grailsCacheManager.getCache('invasiveQCache').clear()
             grailsCacheManager.getCache('areaReportSpeciesListsCache').clear()
 
             def r = [message: 'caches cleared']

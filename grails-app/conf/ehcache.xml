@@ -4,24 +4,6 @@
 
     <persistence directory="/data/spatial-hub/ehcache"/>
 
-    <cache alias="threatenedQCache">
-        <expiry>
-            <ttl unit="minutes">15</ttl>
-        </expiry>
-        <resources>
-            <heap unit="entries">10</heap>
-        </resources>
-    </cache>
-
-    <cache alias="invasiveQCache">
-        <expiry>
-            <ttl unit="minutes">15</ttl>
-        </expiry>
-        <resources>
-            <heap unit="entries">10</heap>
-        </resources>
-    </cache>
-
     <cache alias="areaReportSpeciesListsCache">
         <expiry>
             <ttl unit="minutes">15</ttl>
