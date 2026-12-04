@@ -14,7 +14,8 @@ class SpeciesListCacheService {
     def grailsCacheManager
 
     /**
-     * Reads lists.areaReportSpeciesLists, a map of label (also the i18n key) to list settings.
+     * Reads lists.areaReportSpeciesLists, a map of id to list settings. The display name is the
+     * entry's 'name' (falling back to the id); the browser also uses it as the i18n key.
      *
      * @return one entry per usable configured list: [name, query, defaultSelected], in config order.
      * Disabled entries, and entries whose query cannot be resolved, are left out.
@@ -23,15 +24,15 @@ class SpeciesListCacheService {
         def configured = grailsApplication.config.lists.areaReportSpeciesLists
         if (!(configured instanceof Map)) {
             if (configured) {
-                log.warn("lists.areaReportSpeciesLists must be a map of label to list settings, ignoring: ${configured}")
+                log.warn("lists.areaReportSpeciesLists must be a map of id to list settings, ignoring: ${configured}")
             }
             return []
         }
 
         def lists = []
-        configured.each { name, list ->
-            // Grails config maps can also hold flattened copies of nested keys (e.g. 'Name.url'); skip them
-            if (!(list instanceof Map) || name.toString().contains('.') || name.toString().contains('[')) {
+        configured.each { id, list ->
+            // Grails config maps can also hold flattened copies of nested keys (e.g. 'id.url'); skip them
+            if (!(list instanceof Map) || id.toString().contains('.') || id.toString().contains('[')) {
                 return
             }
             if (list.enabled == false || list.enabled == 'false') {
@@ -40,7 +41,7 @@ class SpeciesListCacheService {
 
             def query = list.query ?: (list.url ? getSpeciesListQuery(list.url as String) : '')
             if (query) {
-                lists << [name: name.toString(), query: query,
+                lists << [name: (list.name ?: id).toString(), query: query,
                           defaultSelected: list.defaultSelected == true || list.defaultSelected == 'true']
             }
         }

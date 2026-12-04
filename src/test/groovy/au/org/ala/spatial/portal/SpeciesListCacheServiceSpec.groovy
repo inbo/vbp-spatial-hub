@@ -29,11 +29,12 @@ class SpeciesListCacheServiceSpec extends Specification implements ServiceUnitTe
         service.grailsApplication = new Expando(config: [lists: [url: listsUrl, areaReportSpeciesLists: areaReportSpeciesLists]])
     }
 
-    void "returns configured area report queries and selection defaults, keyed by label"() {
+    void "returns configured area report queries and selection defaults, keyed by id"() {
         given:
         useLists([
-                'Local priorities': [query: 'species_list_uid:dr123', defaultSelected: true],
-                'Invasive Species': [query: 'species_list_uid:dr456']
+                priorities: [name: 'Local priorities', query: 'species_list_uid:dr123', defaultSelected: true],
+                invasive  : [name: 'Invasive Species', query: 'species_list_uid:dr456'],
+                unnamed   : [query: 'species_list_uid:dr789']
         ])
 
         when:
@@ -43,14 +44,15 @@ class SpeciesListCacheServiceSpec extends Specification implements ServiceUnitTe
         0 * hubWebService._
         lists == [
                 [name: 'Local priorities', query: 'species_list_uid:dr123', defaultSelected: true],
-                [name: 'Invasive Species', query: 'species_list_uid:dr456', defaultSelected: false]
+                [name: 'Invasive Species', query: 'species_list_uid:dr456', defaultSelected: false],
+                [name: 'unnamed', query: 'species_list_uid:dr789', defaultSelected: false]
         ]
     }
 
     void "resolves configured list URLs to cached biocache queries"() {
         given:
         useLists([
-                'Regional priorities': [url: '/ws/speciesList/?isPriority=eq:true', defaultSelected: false]
+                regional: [name: 'Regional priorities', url: '/ws/speciesList/?isPriority=eq:true', defaultSelected: false]
         ])
 
         when:
@@ -67,12 +69,12 @@ class SpeciesListCacheServiceSpec extends Specification implements ServiceUnitTe
     void "skips disabled entries, flattened config artifacts and lists that resolve to nothing"() {
         given:
         useLists([
-                'Disabled'      : [query: 'species_list_uid:dr1', enabled: false],
-                'Disabled.query': 'species_list_uid:dr1',
-                'Listed[0]'     : [query: 'species_list_uid:dr2'],
-                'Empty'         : [url: '/empty'],
-                'Broken'        : [url: '/broken'],
-                'From env'      : [query: 'species_list_uid:dr3', defaultSelected: 'true']
+                disabled          : [query: 'species_list_uid:dr1', enabled: false],
+                'disabled.query'  : 'species_list_uid:dr1',
+                'listed[0]'       : [query: 'species_list_uid:dr2'],
+                empty             : [url: '/empty'],
+                broken            : [url: '/broken'],
+                fromEnv           : [name: 'From env', query: 'species_list_uid:dr3', defaultSelected: 'true']
         ])
 
         when:
@@ -95,7 +97,7 @@ class SpeciesListCacheServiceSpec extends Specification implements ServiceUnitTe
 
     void "does not call the lists service for relative URLs when lists.url is empty"() {
         given:
-        useLists(['Invasive Species': [url: '/ws/speciesList/?isInvasive=eq:true']], '')
+        useLists([invasive: [name: 'Invasive Species', url: '/ws/speciesList/?isInvasive=eq:true']], '')
 
         when:
         def lists = service.getAreaReportSpeciesLists()
@@ -105,11 +107,12 @@ class SpeciesListCacheServiceSpec extends Specification implements ServiceUnitTe
         lists == []
     }
 
-    void "merges configured entries with the application.yml defaults by label"() {
+    void "merges configured entries with the application.yml defaults by id"() {
         given: 'real Grails config, which already holds the Invasive/Threatened defaults'
         config.lists.areaReportSpeciesLists = [
-                'Threatened Species': [enabled: false],
-                'Soortenbesluit'    : [query: 'species_list_uid:dr391', defaultSelected: true]
+                invasive      : [name: 'Invasieve soorten'],
+                threatened    : [enabled: false],
+                soortenbesluit: [name: 'Soortenbesluit', query: 'species_list_uid:dr391', defaultSelected: true]
         ]
 
         when:
@@ -120,7 +123,7 @@ class SpeciesListCacheServiceSpec extends Specification implements ServiceUnitTe
                 '{"lists":[{"dataResourceUid":"dr10"}]}'
         0 * hubWebService._
         lists == [
-                [name: 'Invasive Species', query: 'species_list_uid:(dr10)', defaultSelected: true],
+                [name: 'Invasieve soorten', query: 'species_list_uid:(dr10)', defaultSelected: true],
                 [name: 'Soortenbesluit', query: 'species_list_uid:dr391', defaultSelected: true]
         ]
     }
