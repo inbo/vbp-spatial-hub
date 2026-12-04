@@ -68,11 +68,9 @@ lists:
   url: http://e2e.localhost:18080/biocache
   areaReportSpeciesLists:
     - name: Invasive Species
-      i18n: 370
       url: /ws/speciesList/?isInvasive=eq:true&isAuthoritative=eq:true
       defaultSelected: true
     - name: Threatened Species
-      i18n: 371
       url: /ws/speciesList/?isThreatened=eq:true&isAuthoritative=eq:true
       defaultSelected: true
   facets: true

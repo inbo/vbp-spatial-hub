@@ -14,7 +14,7 @@ class SpeciesListCacheService {
     def grailsCacheManager
 
     /**
-     * @return one entry per usable configured list: [name, i18n (optional), query, defaultSelected].
+     * @return one entry per usable configured list: [name, query, defaultSelected].
      * Entries without a name, or whose query cannot be resolved, are left out.
      */
     List<Map> getAreaReportSpeciesLists() {
@@ -25,11 +25,7 @@ class SpeciesListCacheService {
             if (!list.name) {
                 log.warn("Ignoring lists.areaReportSpeciesLists entry without a name: ${list}")
             } else if (query) {
-                def entry = [name: list.name, query: query, defaultSelected: list.defaultSelected == true]
-                if (list.i18n) {
-                    entry.i18n = list.i18n
-                }
-                lists << entry
+                lists << [name: list.name, query: query, defaultSelected: list.defaultSelected == true]
             }
         }
         return lists

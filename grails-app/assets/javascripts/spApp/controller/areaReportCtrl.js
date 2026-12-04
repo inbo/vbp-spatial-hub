@@ -245,7 +245,7 @@
                         $scope.speciesLists = $.map($SH.areaReportSpeciesLists || [], function (speciesList) {
                             var selected = speciesList.defaultSelected === true;
                             return {
-                                name: speciesList.i18n ? $i18n(speciesList.i18n, speciesList.name) : speciesList.name,
+                                name: $i18n(speciesList.name, speciesList.name),
                                 query: {
                                     q: areaQ.q.concat([speciesList.query]),
                                     bs: areaQ.bs,

@@ -25,11 +25,11 @@ class SpeciesListCacheServiceSpec extends Specification implements ServiceUnitTe
         service.grailsCacheManager = new Expando(getCache: { name -> cache })
     }
 
-    void "returns configured area report queries, i18n keys and selection defaults"() {
+    void "returns configured area report queries and selection defaults"() {
         given:
         config.lists.areaReportSpeciesLists = [
                 [name: 'Local priorities', query: 'species_list_uid:dr123', defaultSelected: true],
-                [name: 'Invasive Species', i18n: 370, query: 'species_list_uid:dr456']
+                [name: 'Invasive Species', query: 'species_list_uid:dr456']
         ]
 
         when:
@@ -39,7 +39,7 @@ class SpeciesListCacheServiceSpec extends Specification implements ServiceUnitTe
         0 * hubWebService._
         lists == [
                 [name: 'Local priorities', query: 'species_list_uid:dr123', defaultSelected: true],
-                [name: 'Invasive Species', query: 'species_list_uid:dr456', defaultSelected: false, i18n: 370]
+                [name: 'Invasive Species', query: 'species_list_uid:dr456', defaultSelected: false]
         ]
     }
 

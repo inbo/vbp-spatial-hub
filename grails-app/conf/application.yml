@@ -212,9 +212,9 @@ lists:
     url: 'https://lists.ala.org.au'
     # Species lists shown in the area report (Tools > Area report). Each entry adds a row counting
     # the species of the area that are on the list(s), plus a checkbox to show/hide that row.
-    #   name:            label of the row (required)
-    #   i18n:            optional messages.properties key; when the key has a translation for the
-    #                    user's language it replaces 'name'
+    #   name:            label of the row (required). It is also looked up as a messages.properties
+    #                    key (spaces escaped, e.g. 'Invasive\ Species=Invasive Arten'), so it can be
+    #                    translated, including from /opt/atlas/i18n/spatial-hub/messages_<lang>.properties
     #   query:           biocache filter selecting the list(s), e.g. "species_list_uid:dr123"
     #   url:             alternative to 'query': a species lists service search returning
     #                    {"lists": [{"dataResourceUid": ...}, ...]}, relative to lists.url or absolute.
@@ -226,11 +226,9 @@ lists:
     # For lists service version 2 use e.g. url: '/v1/speciesList?isInvasive=true&isAuthoritative=true&max=1000'
     areaReportSpeciesLists:
       - name: 'Invasive Species'
-        i18n: 370
         url: '/ws/speciesList/?isInvasive=eq:true&isAuthoritative=eq:true'
         defaultSelected: true
       - name: 'Threatened Species'
-        i18n: 371
         url: '/ws/speciesList/?isThreatened=eq:true&isAuthoritative=eq:true'
         defaultSelected: true
     facets: true
@@ -261,11 +259,9 @@ lists:
 #   urlUi: 'http://localhost:5173'
 #   areaReportSpeciesLists:
 #     - name: 'Invasive Species'
-#       i18n: 370
 #       url: '/v1/speciesList?isInvasive=true&isAuthoritative=true&max=1000'
 #       defaultSelected: true
 #     - name: 'Threatened Species'
-#       i18n: 371
 #       url: '/v1/speciesList?isThreatened=true&isAuthoritative=true&max=1000'
 #       defaultSelected: true
 #   listTypes:
