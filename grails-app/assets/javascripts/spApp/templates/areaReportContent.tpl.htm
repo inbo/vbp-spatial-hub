@@ -18,7 +18,10 @@
     <table class="table table-striped">
         <tbody>
         <tr ng-repeat="item in items" ng-if="!item.reportSpeciesList || item.selected" testTag="reportItem">
-            <td style="width:250px;vertical-align: middle;" testTag="name">{{item.name}}</td>
+            <td style="width:250px;vertical-align: middle;" testTag="name">
+                <a ng-if="item.nameLink" ng-href="{{item.nameLink}}" target="_blank" rel="noopener noreferrer">{{item.name}}</a>
+                <span ng-if="!item.nameLink">{{item.name}}</span>
+            </td>
             <td style="text-align:right;width:80px;vertical-align: middle;" testTag="count" >
                 <i ng-hide="item.value !== undefined && item.value !== ''" style="width:16px;height:16px"
                    class="species-spinner"></i>

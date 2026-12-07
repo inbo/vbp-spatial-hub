@@ -247,6 +247,7 @@
                             var selected = speciesList.defaultSelected === true;
                             return {
                                 name: $i18n(speciesList.name, speciesList.name),
+                                nameLink: speciesList.link,
                                 query: {
                                     q: areaQ.q.concat([speciesList.query]),
                                     bs: areaQ.bs,

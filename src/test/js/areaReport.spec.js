@@ -87,6 +87,20 @@ describe('Area report species list', function () {
         expect(layout.openModal.mock.calls[0][1].csv).toBe(csv);
     });
 
+    it('passes configured species list links to report rows', function () {
+        $SH.areaReportSpeciesLists = [
+            {name: 'Soortenbesluit', query: 'species_list_uid:dr391', defaultSelected: true, link: '/lists/list/123'},
+            {name: 'Invasive Species', query: 'species_list_uid:dr456', defaultSelected: true}
+        ];
+        scope.makeCSV = vi.fn();
+
+        queryRegistration.resolve({qid: 'qid:1'});
+        rootScope.$digest();
+
+        expect(scope.items.find(function (item) { return item.name === 'Soortenbesluit'; }).nameLink).toBe('/lists/list/123');
+        expect(scope.items.find(function (item) { return item.name === 'Invasive Species'; }).nameLink).toBeUndefined();
+    });
+
     it.each([
         [[], ['Expert distributions', 'Checklist areas', 'Checklist species distributions'], true, true],
         [['expertDistributions', 'checklistAreas', 'checklistSpeciesDistributions'], [], false, false],

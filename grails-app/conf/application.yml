@@ -225,6 +225,7 @@ lists:
     #                    messages.properties key (spaces escaped, e.g. 'Invasive\ Species=Invasive Arten'),
     #                    so it can be translated, also from /opt/atlas/i18n/spatial-hub/messages_<lang>.properties
     #   query:           biocache filter selecting the list(s), e.g. "species_list_uid:dr123"
+    #   link:            optional URL for the row name, e.g. a species list or list search.
     #   url:             alternative to 'query': a species lists service search returning
     #                    {"lists": [{"dataResourceUid": ...}, ...]}, relative to lists.url or absolute.
     #                    All returned lists are combined into one row. Results are cached for 15

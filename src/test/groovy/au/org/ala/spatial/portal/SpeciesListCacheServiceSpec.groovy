@@ -32,7 +32,7 @@ class SpeciesListCacheServiceSpec extends Specification implements ServiceUnitTe
     void "returns configured area report queries and selection defaults, keyed by id"() {
         given:
         useLists([
-                priorities: [name: 'Local priorities', query: 'species_list_uid:dr123', defaultSelected: true],
+                priorities: [name: 'Local priorities', query: 'species_list_uid:dr123', defaultSelected: true, link: '/lists/list/123'],
                 invasive  : [name: 'Invasive Species', query: 'species_list_uid:dr456'],
                 unnamed   : [query: 'species_list_uid:dr789']
         ])
@@ -43,7 +43,7 @@ class SpeciesListCacheServiceSpec extends Specification implements ServiceUnitTe
         then:
         0 * hubWebService._
         lists == [
-                [name: 'Local priorities', query: 'species_list_uid:dr123', defaultSelected: true],
+                [name: 'Local priorities', query: 'species_list_uid:dr123', defaultSelected: true, link: '/lists/list/123'],
                 [name: 'Invasive Species', query: 'species_list_uid:dr456', defaultSelected: false],
                 [name: 'unnamed', query: 'species_list_uid:dr789', defaultSelected: false]
         ]
