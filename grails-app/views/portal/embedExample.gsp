@@ -51,6 +51,7 @@
         loginUrl: '${config.loginUrl}?service=',
         phylolinkUrl: '${config.phylolink.url}',
         areaReportSpeciesLists: [],
+        areaReportSpeciesListColumns: ${((config.lists.areaReportSpeciesListColumns ?: [:]) as grails.converters.JSON).toString().encodeAsRaw()},
         bccvlLoginUrl: '${config.bccvl.login.url}',
         bccvlPostUrl: '${config.bccvl.post.url}',
         keepAliveTimeout: '${config.keep.alive.timeout.ms}',

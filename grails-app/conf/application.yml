@@ -210,6 +210,11 @@ skin:
 
 lists:
     url: 'https://lists.ala.org.au'
+    # Optional column names in area report species-list previews and downloads. 'first' moves
+    # columns to the front; 'exclude' removes columns. All other columns keep their order.
+    # areaReportSpeciesListColumns:
+    #   first: ['Vernacular Name']
+    #   exclude: ['Genus']
     # Species lists shown in the area report (Tools > Area report). Each entry adds a row counting
     # the species of the area that are on the list(s), plus a checkbox to show/hide that row.
     # Entries are keyed by an id (letters, digits, '-' or '_'; no '.' or '[').

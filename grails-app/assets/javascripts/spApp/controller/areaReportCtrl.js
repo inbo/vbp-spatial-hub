@@ -441,12 +441,44 @@
                     }, true)
                 };
 
+                function formatSpeciesList(csv) {
+                    var config = $SH.areaReportSpeciesListColumns || {};
+                    var first = config.first || [];
+                    var exclude = config.exclude || [];
+                    if (!csv || (!first.length && !exclude.length)) return csv;
+
+                    var rows = $.csv.toArrays(csv);
+                    if (!rows.length) return csv;
+
+                    var headers = rows[0];
+                    var columns = [];
+                    var identifier = headers.indexOf('names_and_lsid');
+                    if (identifier !== -1) columns.push(identifier);
+                    first.forEach(function (name) {
+                        var index = headers.indexOf(name);
+                        if (index !== -1 && columns.indexOf(index) === -1 && exclude.indexOf(name) === -1) {
+                            columns.push(index);
+                        }
+                    });
+                    headers.forEach(function (name, index) {
+                        if (columns.indexOf(index) === -1 && exclude.indexOf(name) === -1) {
+                            columns.push(index);
+                        }
+                    });
+                    return rows.map(function (row) {
+                        return columns.map(function (index) {
+                            var value = row[index] == null ? '' : String(row[index]);
+                            return '"' + value.replace(/"/g, '""') + '"';
+                        }).join(',');
+                    }).join('\r\n') + '\r\n';
+                }
+
                 $scope.list = function (item) {
                     if (item.endemic !== undefined){
                         BiocacheService.speciesListEndemic(item.query, item.extraQ, undefined, {}).then(function (data) {
                             LayoutService.openModal('csv', {
                                 title: item.name,
-                                csv: data,
+                                csv: formatSpeciesList(data),
                                 columnOrder: [],
                                 info: item.name + ' csv',
                                 filename: item.name.replace(' ', '') + '.csv',
@@ -457,7 +489,7 @@
                         BiocacheService.speciesList(item.query, item.extraQ, {}).then(function (data) {
                             LayoutService.openModal('csv', {
                                 title: item.name,
-                                csv: data,
+                                csv: formatSpeciesList(data),
                                 columnOrder: [],
                                 info: item.name + ' csv',
                                 filename: item.name.replace(' ', '') + '.csv',
