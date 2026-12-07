@@ -214,6 +214,7 @@
                 };
 
                 $scope.items = [];
+                var hiddenItems = $SH.areaReportHiddenItems || [];
 
                 $scope.init = function (areaQ) {
                     BiocacheService.registerQuery(areaQ).then(function (response) {
@@ -277,16 +278,19 @@
                             {
                                 name: $i18n(356, "Expert distributions"),
                                 list: $scope.distributions,
-                                value: ''
+                                value: '',
+                                ignore: hiddenItems.indexOf('expertDistributions') !== -1
                             },
                             {
                                 name: $i18n(359, "Checklist areas"),
-                                value: ''
+                                value: '',
+                                ignore: hiddenItems.indexOf('checklistAreas') !== -1
                             },
                             {
                                 name: $i18n(358, "Checklist species distributions"),
                                 list: $scope.checklists,
-                                value: ''
+                                value: '',
+                                ignore: hiddenItems.indexOf('checklistSpeciesDistributions') !== -1
                             },
                             {
                                 name: $i18n(372, "Migratory species - EPBC"),
@@ -334,8 +338,13 @@
                         }
 
                         $timeout(function () {
-                            $scope.checklistCounts().then(function () {
-                                $scope.distributionCounts().then(function () {
+                            var needsChecklists = hiddenItems.indexOf('checklistAreas') === -1 ||
+                                hiddenItems.indexOf('checklistSpeciesDistributions') === -1;
+                            var checklistCounts = needsChecklists ? $scope.checklistCounts() : $q.when(true);
+                            checklistCounts.then(function () {
+                                var distributionCounts = hiddenItems.indexOf('expertDistributions') === -1 ?
+                                    $scope.distributionCounts() : $q.when(true);
+                                distributionCounts.then(function () {
                                     $scope.journalMapDocumentCount().then(function () {
                                         $scope.gazPointCounts()
                                     })

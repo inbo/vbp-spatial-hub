@@ -9,17 +9,22 @@ beforeAll(function () {
 });
 
 describe('Area report species list', function () {
-    var scope, rootScope, biocache, layout, q;
+    var scope, rootScope, biocache, layout, q, queryRegistration, timeout;
 
     beforeEach(function () {
         $SH.areaReportSpeciesListColumns = {first: ['Vernacular Name'], exclude: ['Genus']};
+        $SH.areaReportHiddenItems = [];
         var injector = angular.injector(['ng', 'ngMock', 'area-report-ctrl']);
         rootScope = injector.get('$rootScope');
         q = injector.get('$q');
+        queryRegistration = q.defer();
+        timeout = vi.fn();
         scope = rootScope.$new();
         biocache = {
             newQuery: function () { return {bs: 'https://biocache.test', ws: 'https://hub.test'}; },
-            registerQuery: function () { return q.defer().promise; },
+            registerQuery: function () { return queryRegistration.promise; },
+            count: function () { return q.defer().promise; },
+            speciesCount: function () { return q.defer().promise; },
             speciesList: vi.fn(),
             speciesListEndemic: vi.fn()
         };
@@ -27,13 +32,13 @@ describe('Area report species list', function () {
         injector.get('$controller')('AreaReportCtrl', {
             $scope: scope,
             MapService: {},
-            $timeout: vi.fn(),
+            $timeout: timeout,
             LayoutService: layout,
             $uibModalInstance: {},
             BiocacheService: biocache,
-            data: {},
+            data: {area_km: 1},
             $http: {},
-            ListsService: {},
+            ListsService: {urlUi: function () { return ''; }},
             LayersService: {},
             EventService: {}
         });
@@ -80,5 +85,34 @@ describe('Area report species list', function () {
         rootScope.$digest();
 
         expect(layout.openModal.mock.calls[0][1].csv).toBe(csv);
+    });
+
+    it.each([
+        [[], ['Expert distributions', 'Checklist areas', 'Checklist species distributions'], true, true],
+        [['expertDistributions', 'checklistAreas', 'checklistSpeciesDistributions'], [], false, false],
+        [['checklistAreas'], ['Expert distributions', 'Checklist species distributions'], true, true]
+    ])('controls report rows and their data requests for %j', function (hidden, visible, needsChecklists, needsDistributions) {
+        Array.prototype.push.apply($SH.areaReportHiddenItems, hidden);
+        scope.makeCSV = vi.fn();
+        scope.checklistCounts = vi.fn(function () { return q.when(true); });
+        scope.distributionCounts = vi.fn(function () { return q.when(true); });
+        scope.journalMapDocumentCount = vi.fn(function () { return q.when(true); });
+        scope.gazPointCounts = vi.fn(function () { return q.when(true); });
+
+        queryRegistration.resolve({qid: 'qid:1'});
+        rootScope.$digest();
+
+        var names = scope.items.map(function (item) { return item.name; });
+        ['Expert distributions', 'Checklist areas', 'Checklist species distributions'].forEach(function (name) {
+            expect(names.includes(name)).toBe(visible.includes(name));
+        });
+        expect(names).toContain('Number of species');
+
+        timeout.mock.calls[1][0]();
+        rootScope.$digest();
+        expect(scope.checklistCounts).toHaveBeenCalledTimes(needsChecklists ? 1 : 0);
+        expect(scope.distributionCounts).toHaveBeenCalledTimes(needsDistributions ? 1 : 0);
+        expect(scope.journalMapDocumentCount).toHaveBeenCalledOnce();
+        expect(scope.gazPointCounts).toHaveBeenCalledOnce();
     });
 });

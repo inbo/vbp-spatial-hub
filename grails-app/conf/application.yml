@@ -207,6 +207,9 @@ skin:
   orgNameLong: 'Atlas of Living Australia'
   favicon: 'https://www.ala.org.au/app/uploads/2019/01/cropped-favicon-32x32.png'
 
+# Optional area-report rows to hide from the report and its CSV download.
+# areaReport:
+#   hiddenItems: ['expertDistributions', 'checklistAreas', 'checklistSpeciesDistributions']
 
 lists:
     url: 'https://lists.ala.org.au'
