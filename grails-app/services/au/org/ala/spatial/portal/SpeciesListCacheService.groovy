@@ -17,7 +17,7 @@ class SpeciesListCacheService {
      * Reads lists.areaReportSpeciesLists, a map of id to list settings. The display name is the
      * entry's 'name' (falling back to the id); the browser also uses it as the i18n key.
      *
-     * @return one entry per usable configured list: [name, query, defaultSelected], in config order.
+     * @return one entry per usable configured list: [name, query, defaultSelected, link?], in config order.
      * Disabled entries, and entries whose query cannot be resolved, are left out.
      */
     List<Map> getAreaReportSpeciesLists() {
@@ -41,8 +41,12 @@ class SpeciesListCacheService {
 
             def query = list.query ?: (list.url ? getSpeciesListQuery(list.url as String) : '')
             if (query) {
-                lists << [name: (list.name ?: id).toString(), query: query,
-                          defaultSelected: list.defaultSelected == true || list.defaultSelected == 'true']
+                def entry = [name: (list.name ?: id).toString(), query: query,
+                             defaultSelected: list.defaultSelected == true || list.defaultSelected == 'true']
+                if (list.link) {
+                    entry.link = list.link.toString()
+                }
+                lists << entry
             }
         }
         return lists

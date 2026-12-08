@@ -207,9 +207,17 @@ skin:
   orgNameLong: 'Atlas of Living Australia'
   favicon: 'https://www.ala.org.au/app/uploads/2019/01/cropped-favicon-32x32.png'
 
+# Optional area-report rows to hide from the report and its CSV download.
+# areaReport:
+#   hiddenItems: ['expertDistributions', 'checklistAreas', 'checklistSpeciesDistributions']
 
 lists:
     url: 'https://lists.ala.org.au'
+    # Optional column names in area report species-list previews and downloads. 'first' moves
+    # columns to the front; 'exclude' removes columns. All other columns keep their order.
+    # areaReportSpeciesListColumns:
+    #   first: ['Vernacular Name']
+    #   exclude: ['Genus']
     # Species lists shown in the area report (Tools > Area report). Each entry adds a row counting
     # the species of the area that are on the list(s), plus a checkbox to show/hide that row.
     # Entries are keyed by an id (letters, digits, '-' or '_'; no '.' or '[').
@@ -217,6 +225,7 @@ lists:
     #                    messages.properties key (spaces escaped, e.g. 'Invasive\ Species=Invasive Arten'),
     #                    so it can be translated, also from /opt/atlas/i18n/spatial-hub/messages_<lang>.properties
     #   query:           biocache filter selecting the list(s), e.g. "species_list_uid:dr123"
+    #   link:            optional URL for the row name, e.g. a species list or list search.
     #   url:             alternative to 'query': a species lists service search returning
     #                    {"lists": [{"dataResourceUid": ...}, ...]}, relative to lists.url or absolute.
     #                    All returned lists are combined into one row. Results are cached for 15

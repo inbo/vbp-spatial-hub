@@ -214,6 +214,7 @@
                 };
 
                 $scope.items = [];
+                var hiddenItems = $SH.areaReportHiddenItems || [];
 
                 $scope.init = function (areaQ) {
                     BiocacheService.registerQuery(areaQ).then(function (response) {
@@ -246,6 +247,7 @@
                             var selected = speciesList.defaultSelected === true;
                             return {
                                 name: $i18n(speciesList.name, speciesList.name),
+                                nameLink: speciesList.link,
                                 query: {
                                     q: areaQ.q.concat([speciesList.query]),
                                     bs: areaQ.bs,
@@ -277,16 +279,19 @@
                             {
                                 name: $i18n(356, "Expert distributions"),
                                 list: $scope.distributions,
-                                value: ''
+                                value: '',
+                                ignore: hiddenItems.indexOf('expertDistributions') !== -1
                             },
                             {
                                 name: $i18n(359, "Checklist areas"),
-                                value: ''
+                                value: '',
+                                ignore: hiddenItems.indexOf('checklistAreas') !== -1
                             },
                             {
                                 name: $i18n(358, "Checklist species distributions"),
                                 list: $scope.checklists,
-                                value: ''
+                                value: '',
+                                ignore: hiddenItems.indexOf('checklistSpeciesDistributions') !== -1
                             },
                             {
                                 name: $i18n(372, "Migratory species - EPBC"),
@@ -334,8 +339,13 @@
                         }
 
                         $timeout(function () {
-                            $scope.checklistCounts().then(function () {
-                                $scope.distributionCounts().then(function () {
+                            var needsChecklists = hiddenItems.indexOf('checklistAreas') === -1 ||
+                                hiddenItems.indexOf('checklistSpeciesDistributions') === -1;
+                            var checklistCounts = needsChecklists ? $scope.checklistCounts() : $q.when(true);
+                            checklistCounts.then(function () {
+                                var distributionCounts = hiddenItems.indexOf('expertDistributions') === -1 ?
+                                    $scope.distributionCounts() : $q.when(true);
+                                distributionCounts.then(function () {
                                     $scope.journalMapDocumentCount().then(function () {
                                         $scope.gazPointCounts()
                                     })
@@ -441,12 +451,44 @@
                     }, true)
                 };
 
+                function formatSpeciesList(csv) {
+                    var config = $SH.areaReportSpeciesListColumns || {};
+                    var first = config.first || [];
+                    var exclude = config.exclude || [];
+                    if (!csv || (!first.length && !exclude.length)) return csv;
+
+                    var rows = $.csv.toArrays(csv);
+                    if (!rows.length) return csv;
+
+                    var headers = rows[0];
+                    var columns = [];
+                    var identifier = headers.indexOf('names_and_lsid');
+                    if (identifier !== -1) columns.push(identifier);
+                    first.forEach(function (name) {
+                        var index = headers.indexOf(name);
+                        if (index !== -1 && columns.indexOf(index) === -1 && exclude.indexOf(name) === -1) {
+                            columns.push(index);
+                        }
+                    });
+                    headers.forEach(function (name, index) {
+                        if (columns.indexOf(index) === -1 && exclude.indexOf(name) === -1) {
+                            columns.push(index);
+                        }
+                    });
+                    return rows.map(function (row) {
+                        return columns.map(function (index) {
+                            var value = row[index] == null ? '' : String(row[index]);
+                            return '"' + value.replace(/"/g, '""') + '"';
+                        }).join(',');
+                    }).join('\r\n') + '\r\n';
+                }
+
                 $scope.list = function (item) {
                     if (item.endemic !== undefined){
                         BiocacheService.speciesListEndemic(item.query, item.extraQ, undefined, {}).then(function (data) {
                             LayoutService.openModal('csv', {
                                 title: item.name,
-                                csv: data,
+                                csv: formatSpeciesList(data),
                                 columnOrder: [],
                                 info: item.name + ' csv',
                                 filename: item.name.replace(' ', '') + '.csv',
@@ -457,7 +499,7 @@
                         BiocacheService.speciesList(item.query, item.extraQ, {}).then(function (data) {
                             LayoutService.openModal('csv', {
                                 title: item.name,
-                                csv: data,
+                                csv: formatSpeciesList(data),
                                 columnOrder: [],
                                 info: item.name + ' csv',
                                 filename: item.name.replace(' ', '') + '.csv',
