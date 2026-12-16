@@ -210,6 +210,7 @@ skin:
 # Optional area-report rows to hide from the report and its CSV download.
 # areaReport:
 #   hiddenItems: ['expertDistributions', 'checklistAreas', 'checklistSpeciesDistributions']
+#   pdfEnabled: true # Offer the existing AreaReport tool with the report's area.
 
 lists:
     url: 'https://lists.ala.org.au'

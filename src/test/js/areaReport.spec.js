@@ -1,4 +1,5 @@
 import {beforeAll, beforeEach, describe, expect, it, vi} from 'vitest';
+import {readFileSync} from 'node:fs';
 
 beforeAll(function () {
     loadScript('grails-app/assets/thirdparty/jquery-csv/jquery.csv.js');
@@ -6,20 +7,43 @@ beforeAll(function () {
         angular.module(name, []);
     });
     loadSpApp('controller/areaReportCtrl.js');
+    loadSpApp('controller/toolCtrl.js');
 });
 
 describe('Area report species list', function () {
-    var scope, rootScope, biocache, layout, q, queryRegistration, timeout;
+    var scope, rootScope, biocache, layout, q, queryRegistration, timeout, injector, area, selectAreaLinked;
+
+    function createReportScope() {
+        var reportScope = rootScope.$new();
+        injector.get('$controller')('AreaReportCtrl', {
+            $scope: reportScope,
+            MapService: {},
+            $timeout: timeout,
+            LayoutService: layout,
+            $uibModalInstance: {},
+            BiocacheService: biocache,
+            data: area,
+            $http: {},
+            ListsService: {urlUi: function () { return ''; }},
+            LayersService: {},
+            EventService: {}
+        });
+        return reportScope;
+    }
 
     beforeEach(function () {
+        $SH.areaReportPdfEnabled = true;
         $SH.areaReportSpeciesListColumns = {first: ['Vernacular Name'], exclude: ['Genus']};
         $SH.areaReportHiddenItems = [];
-        var injector = angular.injector(['ng', 'ngMock', 'area-report-ctrl']);
+        selectAreaLinked = vi.fn();
+        angular.module('pdf-area-test', []).directive('selectArea', function () {
+            return {link: selectAreaLinked};
+        });
+        injector = angular.injector(['ng', 'ngMock', 'area-report-ctrl', 'tool-ctrl', 'pdf-area-test']);
         rootScope = injector.get('$rootScope');
         q = injector.get('$q');
         queryRegistration = q.defer();
         timeout = vi.fn();
-        scope = rootScope.$new();
         biocache = {
             newQuery: function () { return {bs: 'https://biocache.test', ws: 'https://hub.test'}; },
             registerQuery: function () { return queryRegistration.promise; },
@@ -29,19 +53,80 @@ describe('Area report species list', function () {
             speciesListEndemic: vi.fn()
         };
         layout = {addToModeless: vi.fn(), openModal: vi.fn()};
-        injector.get('$controller')('AreaReportCtrl', {
-            $scope: scope,
+        area = {name: 'Selected area', area_km: 1, pid: 'area:123', wkt: 'POLYGON((0 0,1 0,1 1,0 0))'};
+        scope = createReportScope();
+    });
+
+    it('only enables the PDF button when configured', function () {
+        var template = readFileSync('grails-app/assets/javascripts/spApp/templates/areaReportContent.tpl.htm', 'utf8');
+        var compiled = injector.get('$compile')(template)(scope);
+        rootScope.$digest();
+        var pdfButton = compiled.find('button').filter(function () { return $(this).text().includes('Download PDF'); });
+        expect(pdfButton.length).toBe(1);
+        pdfButton.triggerHandler('click');
+        expect(layout.openModal).toHaveBeenCalledOnce();
+
+        delete $SH.areaReportPdfEnabled;
+        var disabledScope = createReportScope();
+        var disabledReport = injector.get('$compile')(template)(disabledScope);
+        rootScope.$digest();
+        expect(disabledReport.find('button').filter(function () { return $(this).text().includes('Download PDF'); }).length).toBe(0);
+    });
+
+    it('opens the PDF tool with the exact report area and keeps page settings available', function () {
+        scope.openPdfReport();
+        var call = layout.openModal.mock.calls[0];
+        expect(scope.pdfEnabled).toBe(true);
+        expect(call[0]).toBe('tool');
+        expect(call[1].processName).toBe('AreaReport');
+
+        var toolScope = rootScope.$new();
+        var toolLayout = {addToSave: vi.fn(), getValue: function (component, key, value) { return value; }};
+        var spec = {
+            AreaReport: {
+                input: {
+                    area: {type: 'area', constraints: {min: 1, max: 1}},
+                    ignoredPages: {type: 'list', constraints: {content: ['Species'], selection: 'multiple', optional: true}}
+                }
+            }
+        };
+        injector.get('$controller')('ToolCtrl', {
+            $scope: toolScope,
             MapService: {},
             $timeout: timeout,
-            LayoutService: layout,
+            LayoutService: toolLayout,
             $uibModalInstance: {},
             BiocacheService: biocache,
-            data: {area_km: 1},
             $http: {},
-            ListsService: {urlUi: function () { return ''; }},
             LayersService: {},
-            EventService: {}
+            data: call[1],
+            LoggerService: {},
+            ToolsService: {
+                init: function () { return q.when(spec); },
+                getViewConfig: function () {},
+                refresh: function () {},
+                isLocalTask: function () { return false; }
+            }
         });
+        rootScope.$digest();
+
+        expect(toolScope.getInputs().area).toEqual([{
+            q: '', name: area.name, bbox: area.bbox, area_km: area.area_km, pid: area.pid, wkt: area.wkt
+        }]);
+        expect(toolScope.spec.input.area.constraints.disable).toBe(true);
+        expect(toolScope.spec.input.ignoredPages.constraints._list[0].value).toBe('Species');
+        toolScope.spec.input.ignoredPages.constraints._list[0].selected = true;
+        expect(toolScope.getInputs().ignoredPages).toEqual(['Species']);
+
+        var template = readFileSync('grails-app/assets/javascripts/spApp/templates/toolContent.tpl.htm', 'utf8');
+        var compiled = injector.get('$compile')(template)(toolScope);
+        rootScope.$digest();
+        expect(selectAreaLinked).not.toHaveBeenCalled();
+        expect(compiled.text()).toContain(area.name);
+
+        toolScope.spec.input.area.constraints.disable = false;
+        rootScope.$digest();
+        expect(selectAreaLinked).toHaveBeenCalledOnce();
     });
 
     it.each([false, true])('orders and removes species columns in the preview and download (endemic: %s)', function (endemic) {

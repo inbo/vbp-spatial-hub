@@ -53,6 +53,7 @@
         areaReportSpeciesLists: [],
         areaReportSpeciesListColumns: ${((config.lists.areaReportSpeciesListColumns ?: [:]) as grails.converters.JSON).toString().encodeAsRaw()},
         areaReportHiddenItems: ${((config.areaReport?.hiddenItems ?: []) as grails.converters.JSON).toString().encodeAsRaw()},
+        areaReportPdfEnabled: ${config.areaReport?.pdfEnabled == true},
         bccvlLoginUrl: '${config.bccvl.login.url}',
         bccvlPostUrl: '${config.bccvl.post.url}',
         keepAliveTimeout: '${config.keep.alive.timeout.ms}',
