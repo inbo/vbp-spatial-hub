@@ -70,6 +70,9 @@
        ng-href="{{exportUrl}}" ng-disabled="exportUrl == null">
         <i class="glyphicon glyphicon-download-alt"></i><span i18n="51">Download</span>
     </a>
+    <button ng-if="pdfEnabled" type="button" class="btn btn-link" ng-click="openPdfReport()">
+        <i class="glyphicon glyphicon-download-alt"></i><span i18n="549">Download PDF</span>
+    </button>
 </div>
 
 <div class="modal-footer">

@@ -70,6 +70,7 @@
         areaReportSpeciesLists: ${(areaReportSpeciesLists as grails.converters.JSON).toString().encodeAsRaw()},
         areaReportSpeciesListColumns: ${((config.lists.areaReportSpeciesListColumns ?: [:]) as grails.converters.JSON).toString().encodeAsRaw()},
         areaReportHiddenItems: ${((config.areaReport?.hiddenItems ?: []) as grails.converters.JSON).toString().encodeAsRaw()},
+        areaReportPdfEnabled: ${config.areaReport?.pdfEnabled == true},
         migratoryDR: '${config.lists.migratoryDR}',
         iconicSpeciesDR: '${config.lists.iconicSpeciesDR}',
         journalMapUrl: '${config.journalmap.url}',

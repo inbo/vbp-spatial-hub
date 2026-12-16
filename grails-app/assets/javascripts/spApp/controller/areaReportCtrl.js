@@ -32,6 +32,20 @@
                 $scope.openJournalMapDocuments = '';
 
                 $scope.exportUrl = null;
+                $scope.pdfEnabled = $SH.areaReportPdfEnabled === true;
+
+                $scope.openPdfReport = function () {
+                    LayoutService.openModal('tool', {
+                        processName: 'AreaReport',
+                        overrideValues: {
+                            AreaReport: {
+                                input: {
+                                    area: {constraints: {defaultValue: {area: [$scope.area]}, disable: true}}
+                                }
+                            }
+                        }
+                    }, false);
+                };
 
                 $scope.journalMapDocumentCount = function () {
                     if ($scope.area.wkt !== undefined && $scope.area.wkt.length > 0) {

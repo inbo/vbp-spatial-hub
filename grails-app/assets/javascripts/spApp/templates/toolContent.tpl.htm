@@ -18,6 +18,9 @@
                             <div ng-if="i == sv.inputArr[0]" class="panel-heading" testTag="step{{stepCount[idx - 1] + $index + 1}}">
                                 <h3 class="panel-title">{{stepCount[idx - 1] + $index + 1}}.&nbsp{{sv.name !== undefined
                                     ? sv.name : v.description}}
+                                    <span ng-if="v.type == 'area' && v.constraints.disable && values[i].area.length">
+                                        - {{values[i].area[0].name}}
+                                    </span>
                                 </h3>
                                 <i style="float:right;font-size:20px;color:green;margin-top: -20px;"
                                    class="glyphicon glyphicon-ok"
@@ -29,13 +32,13 @@
                                 </div>
                             </div>
                             <div class="panel-body" ng-style="v.constraints.disable && {'display':'none'}">
-                                <div ng-if="v.type == 'area' && !(v.constraints.max>1)">
+                                <div ng-if="v.type == 'area' && !(v.constraints.max>1) && !v.constraints.disable">
                                     <div select-area selected-area="values[i]" unique-id="i"
                                          include-default-areas="v.constraints.defaultAreas"
                                          default-to-world="v.constraints.defaultToWorld"
                                          exclude-world="v.constraints.excludeWorld"></div>
                                 </div>
-                                <div ng-if="v.type == 'area' && v.constraints.max>1">
+                                <div ng-if="v.type == 'area' && v.constraints.max>1 && !v.constraints.disable">
                                     <div select-multiple-area selected-area="values[i]" unique-id="i"
                                          include-default-areas="v.constraints.defaultAreas"></div>
                                 </div>
